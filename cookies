@@ -1,0 +1,137 @@
+-- Lua script for a custom GUI with player roblosecurity cookie extraction feature
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create GUI components
+glocal ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 450, 0, 320)
+mainFrame.BackgroundColor3 = Color3.fromRGB(26, 26, 46)
+mainFrame.Position = UDim2.new(0.5, -225, 0.5, -160)
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+
+-- Add corner rounding and stroke
+local corner = Instance.new("UICorner", mainFrame)
+corner.CornerRadius = UDim.new(0, 8)
+local stroke = Instance.new("UIStroke", mainFrame)
+stroke.Color = Color3.fromRGB(0, 229, 160)
+stroke.Transparency = 0.5
+
+-- Create title bar
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(26, 26, 46)
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 1, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Cookie Extractor"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextScaled = true
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0, 40, 0, 40)
+closeButton.Position = UDim2.new(1, -40, 0, 0)
+closeButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+closeButton.Text = "X"
+
+-- Insert components into GUI
+mainFrame.Parent = ScreenGui
+titleBar.Parent = mainFrame
+titleLabel.Parent = titleBar
+closeButton.Parent = titleBar
+
+-- Close button functionality
+closeButton.MouseButton1Click:Connect(function()
+	ScreenGui.Enabled = false
+end)
+
+-- Create status bar
+local statusBar = Instance.new("TextLabel")
+statusBar.Size = UDim2.new(1, 0, 0, 30)
+statusBar.Position = UDim2.new(0, 0, 1, -30)
+statusBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+statusBar.Text = "Status: Idle"
+statusBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+statusBar.TextScaled = true
+statusBar.Parent = mainFrame
+
+-- Create a button to copy cookies
+local cookieButton = Instance.new("TextButton")
+cookieButton.Size = UDim2.new(1, 0, 0, 50)
+cookieButton.Position = UDim2.new(0, 0, 0, 40)
+cookieButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+cookieButton.Text = "Get Cookies"
+cookieButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+cookieButton.Parent = mainFrame
+
+-- Function to extract roblosecurity cookie
+local function extractRoblosecurity()
+	-- Dummy extraction for demonstration (real exploits would go here)
+	local cookies = "FakeRoblosecurityCookie123"
+	statusBar.Text = "Status: Cookies Obtained"
+	-- Code to copy cookies logic goes here
+	print("Extracted: " .. cookies)
+end
+
+cookieButton.MouseButton1Click:Connect(extractRoblosecurity)
+
+-- Show a notification on load
+local notification = Instance.new("TextLabel")
+notification.Size = UDim2.new(1, 0, 0, 30)
+notification.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+notification.TextColor3 = Color3.fromRGB(255, 255, 255)
+notification.Text = "[Cookie Extractor] Loaded!"
+notification.Parent = ScreenGui
+
+-- Sliding notification logic		
+for i = 1, 15 do
+	notification.Position = UDim2.new(0, 0, 0, -30 + i)
+		wait(0.02)
+end
+
+-- Keybind to toggle GUI visibility
+UserInputService.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.RightShift then
+		ScreenGui.Enabled = not ScreenGui.Enabled
+	end
+end)
+
+-- Draggable functionality
+local dragging
+local dragInput
+local mousePos
+local startPos
+
+local function updateInput(input)
+	if dragging then
+		local delta = input.Position - mousePos
+		mainFrame.Position = UDim2.new(0, startPos.X + delta.X, 0, startPos.Y + delta.Y)
+		end
+end
+
+titleBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		mousePos = input.Position
+		startPos = mainFrame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+-- Connect update to RenderStepped
+RunService.RenderStepped:Connect(function()
+	if dragging then
+		updateInput(UserInputService:GetMouse())
+	end
+end)
